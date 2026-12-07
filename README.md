@@ -7,6 +7,7 @@ Use it when a task touches a hospital or health system:
 - **Explain the floor.** Emergency department flow, the waiting room, triage, boarding, bed capacity, discharge, operating rooms, lab, imaging, pharmacy, staffing: who does what, in which system, in what order, and what goes wrong.
 - **Read the data.** HL7 v2 messages (ADT, orders, results), FHIR, DICOM, X12 claims, EHR audit and access logs, interface-engine logs, device alarms, nurse call and location events.
 - **Design with it.** Use cases, workshops, demos, dashboards, detections and realistic synthetic data that hospital staff would accept as real.
+- **Map it to Splunk.** How each hospital data source lands in Splunk (ingestion paths, sourcetypes, index design and PHI controls, HL7 field extraction) and SPL recipes for the waiting-room census, door-to-room, boarding hours, interface silence, dispensing-cabinet anomalies and access audits.
 
 Its worked example is the question "is the waiting room busy?": what to measure, how to rebuild the answer from an ADT feed, and everything that makes a naive count wrong.
 
@@ -15,9 +16,9 @@ Its worked example is the question "is the waiting room busy?": what to measure,
 | Path | Contents |
 |---|---|
 | `healthcare-systems-expert/SKILL.md` | The entry point: mental model, a routing table from question to reference, the waiting-room example, how to design a use case, guardrails |
-| `healthcare-systems-expert/references/` | 16 reference files: hospital operations, ED flow, inpatient flow, perioperative and ancillary services, devices and nurse call, the health-IT landscape, HL7 v2 (reference and workflows), FHIR/DICOM/X12, audit and privacy, cybersecurity and downtime, use-case design, a use-case catalogue, sample logs, a glossary with KPIs, and a fictional reference hospital |
+| `healthcare-systems-expert/references/` | 17 reference files: hospital operations, ED flow, inpatient flow, perioperative and ancillary services, devices and nurse call, the health-IT landscape, HL7 v2 (reference and workflows), FHIR/DICOM/X12, audit and privacy, cybersecurity and downtime, use-case design, a use-case catalogue, sample logs, a glossary with KPIs, a Splunk mapping, and a fictional reference hospital |
 | `healthcare-systems-expert/scripts/` | Four Python scripts (standard library only): decode HL7 v2 messages field by field, and replay an ADT feed into a census, a patient journey or an ED flow summary |
-| `evals/` | Two test cases in the layout `claude plugin eval` reads |
+| `evals/` | Three test cases in the layout `claude plugin eval` reads |
 
 ## Install
 
@@ -52,7 +53,7 @@ Copy-Item -Recurse healthcare-systems-expert\healthcare-systems-expert $HOME\.cl
 - **Not expert-reviewed.** The content was drafted and reviewed with AI assistance and checked against public sources where the files say so. No human domain expert has reviewed it. Items that could not be confirmed are marked *(unverified)*, practitioner heuristics are marked *rule of thumb*, and vendor-specific log formats are marked *illustrative*.
 - **Dated and US-centred.** Regulations, measures and product names are as of December 2026 and describe US practice.
 - **Everything is fictional.** Every patient, staff member, identifier, message and log line is invented and belongs to one fictional hospital. Do not use real patient data with the examples.
-- **Example queries are untested.** Test any query before relying on it.
+- **The SPL is untested.** No search in it has been run on a live Splunk instance. Test it before relying on it.
 
 ## Trademarks and third-party terminologies
 

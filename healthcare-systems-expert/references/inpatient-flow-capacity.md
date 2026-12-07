@@ -130,10 +130,10 @@ NPU-1 is the bed location and NPU-2 the bed status from HL7 table 0116 (`H` hous
 - **Midnight census**: the same at 23:59:59 local time each day; **patient days** are the sum of midnight censuses. A patient admitted and discharged the same day is usually counted as one patient day by convention, although the midnight snapshot misses them: check the finance definition before comparing.
 - **Observation hours**: from the observation start to discharge or conversion to inpatient. For billing, the start is the documented time observation care began under the order, not the order timestamp; in a feed, the status-change event is the nearest proxy. Observation patients are excluded from inpatient days but occupy beds, so an operational occupancy figure must include them.
 
-A minimal sketch of the 6 December midnight census in a pipe-style search language (illustrative and untested; field names such as `evn_6`, `pv1_3_1` and `pv1_19` stand for the parsed HL7 fields, and the first line stands for however your platform selects ADT messages):
+A minimal Splunk sketch for the 6 December midnight census (index, sourcetype and field names follow `splunk-mapping.md` section 3; a site's own names depend on how it parses HL7):
 
 ```
-<ADT messages, from 120 days ago to tomorrow>
+index=kv_phi_hl7 sourcetype=hl7:v2 msg_type=ADT earliest=-120d@d latest=+1d@d
     trigger IN ("A01","A02","A03","A06","A07","A08","A11","A12","A13") NOT pid_5_1=ZZTEST
 | eval evt=strptime(coalesce(evn_6, evn_2), "%Y%m%d%H%M%S%z")
 | where evt < strptime("20261207000000-0600", "%Y%m%d%H%M%S%z")
@@ -143,7 +143,7 @@ A minimal sketch of the 6 December midnight census in a pipe-style search langua
 | stats count as midnight_census by unit
 ```
 
-Why it is shaped this way: the filter is on event time, not on the platform's own event timestamp (usually MSH-7), so a discharge filed at 00:10 and back-timed to 23:50 still counts; the search window must reach back past the longest current stay (or start from a census snapshot), or long-stayers whose A01 is older than the window vanish; and A08 is allowed to update location and class but not to decide whether the patient is still here, because A08s routinely arrive after discharge (coding and disposition corrections) and would otherwise resurrect discharged patients. A boarder at a site that changes class at the admit order appears under unit `KVED`.
+Why it is shaped this way: the filter is on event time, not on Splunk's `_time` (usually MSH-7), so a discharge filed at 00:10 and back-timed to 23:50 still counts; the search window must reach back past the longest current stay (or start from a census snapshot), or long-stayers whose A01 is older than the window vanish; and A08 is allowed to update location and class but not to decide whether the patient is still here, because A08s routinely arrive after discharge (coding and disposition corrections) and would otherwise resurrect discharged patients. A boarder at a site that changes class at the admit order appears under unit `KVED`.
 
 Simplifications that will bite: A12 must restore the pre-transfer location (the standard puts it in PV1-3 on the A12; confirm the site follows that), A17 carries two patients, merges (A34/A40) change identifiers, `ZZTEST` patients must be excluded, and an observation patient whose class uses a site-specific code is silently excluded or included depending on how `class` is mapped (PV1-2 has no standard observation value: look at PV1-18 patient type or a site code).
 

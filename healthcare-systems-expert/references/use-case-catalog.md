@@ -13,7 +13,7 @@
 8. Business and facilities (BF-01 to BF-09)
 9. Also worth considering (one-liners)
 10. Picking a set for a workshop
-11. Mapping onto a search or analytics platform
+11. Mapping onto a search platform (Splunk)
 12. Pitfalls and realism rules
 13. Sources
 
@@ -695,20 +695,22 @@ Each is sound and backed by a reference file; expand with the template when a cu
 
 Use one story: KVMC on Sunday 6 December 2026, Dana Halvorsen arriving at 14:31; put any operating-room exercise on a weekday with its own invented identifiers. Start every workshop with IT-04 or PF-01 on raw messages; it teaches the event-to-state idea all others depend on. Progressive exercises and agenda: `use-case-design.md` section 13.
 
-## 11. Mapping onto a search or analytics platform
+## 11. Mapping onto a search platform (Splunk)
 
-HL7, X12, DICOM and vendor device logs rarely fit a platform's built-in data models: give each its own source type and extract fields at search time (PV1-3, EVN-6 and so on). Automatic timestamp recognition usually takes the first timestamp in an HL7 message, which is MSH-7: either point timestamp extraction at EVN, or compute an event time as EVN-6, then EVN-2, at search time and order and filter on it. Keep the receipt time too, because receipt time minus MSH-7 is the queue-flush lag (IT-02). Security and identity sources usually do fit a platform's standard models:
+This section applies when the workshop or demo tool is Splunk-based. HL7, X12, DICOM and vendor device logs have no Common Information Model (CIM) data model: index them under custom sourcetypes and extract fields at search time (PV1-3, EVN-6 and so on). Splunk's automatic timestamp recognition takes the first timestamp in an HL7 message, which is MSH-7: either point timestamp extraction at EVN, or compute an event time as EVN-6, then EVN-2, at search time and order and filter on it. Keep index time too, because receipt time minus MSH-7 is the queue-flush lag (IT-02). Security and identity sources map onto standard CIM data models (names checked against CIM documentation through search summaries; dataset lists vary by CIM version):
 
-| Entries | Main data | Approach |
+| Entries | Main data | CIM data model or approach |
 |---|---|---|
-| PF, CO, IT-03, IT-04, BF-03, BF-09 | HL7 v2 via `KVIE` | Custom source type; state rebuild in search or a summary table |
+| PF, CO, IT-03, IT-04, BF-03, BF-09 | HL7 v2 via `KVIE` | Custom sourcetype; state rebuild in search or a summary index |
 | IT-01, IT-02, IT-05 | Engine statistics | Custom metrics or events; per-channel hour-of-week baselines |
-| IT-06, SEC-02, SEC-09, SEC-10 | SSO, directory, VPN | Standard authentication model; account and group changes as change events |
-| SEC-01, SEC-05 | EDR, directory, backup | Standard endpoint, change and authentication models |
-| SEC-04, SEC-06 | Firewall, NetFlow, DNS, IDS | Standard network-traffic, DNS and intrusion-detection models |
-| IT-09, SEC-07 | API gateway, portal | Web request logs; authentication for log-ins |
-| SEC-08 | EHR access log | Custom source type (vendor format, illustrative), restricted access |
-| BF-01, BF-02 | X12 files | Custom source type; segment-level extraction |
+| IT-06, SEC-02, SEC-09, SEC-10 | SSO, directory, VPN | Authentication; Change (its Account_Management dataset) for account and group changes |
+| SEC-01, SEC-05 | EDR, directory, backup | Endpoint, Change, Authentication |
+| SEC-04, SEC-06 | Firewall, NetFlow, DNS, IDS | Network_Traffic; Network_Resolution (DNS); Intrusion_Detection |
+| IT-09, SEC-07 | API gateway, portal | Web for request logs; Authentication for log-ins |
+| SEC-08 | EHR access log | Custom sourcetype (vendor format, illustrative), restricted index |
+| BF-01, BF-02 | X12 files | Custom sourcetype; segment-level extraction |
+
+Source-specific add-ons and sourcetype names belong in `splunk-mapping.md`; do not invent them here.
 
 ## 12. Pitfalls and realism rules
 
@@ -729,4 +731,5 @@ This file is derived: every fact comes from the skill's own reference files, whi
 - `HH`, `LL`, `AA` meanings and later "critical" labels: [HL7 v2.5 table 0078 (hl7.eu)](https://www.hl7.eu/HL7v2x/v25/hl7v25tab0078.htm), [FHIR R4 v2-0078 value set](https://hl7.org/fhir/R4/v2/0078/v2-0078.vs.xml.html).
 - MOON owed to Original Medicare and Medicare Advantage enrollees: [CMS, FFS & MA MOON](https://www.cms.gov/medicare/forms-notices/beneficiary-notices-initiative/ffs-ma-moon).
 - Observation start time: secondary summaries of Medicare Claims Processing Manual chapter 4, section 290.2.2 (the manual itself was not read).
+- CIM data model and dataset names: [Splunk CIM, Change data model](https://docs.splunk.com/Documentation/CIM/latest/User/Change) and [CIM 4.3.0 overview](https://docs.splunk.com/Documentation/CIM/4.3.0/User).
 - Field positions FT1-4/5/6/7, SCH-6, SPM-21, EVN-5 and PV1-16 come from the finished reference files (`hl7v2-workflows.md` section 7, `periop-ancillary-services.md` sections 3 and 10, `audit-identity-privacy.md` sections 5 and 6). Windows event IDs 4720, 4728 and 4732 are from general knowledge, not checked.

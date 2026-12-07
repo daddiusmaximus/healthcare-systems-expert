@@ -421,6 +421,7 @@ Format: **TERM** (expansion): definition; pointer to the owning file where usefu
 - **Channel**: one interface in Mirth Connect.
 - **Charge nurse**: RN leading a unit for a shift.
 - **Chronicles / Clarity / Caboodle**: Epic live database / nightly relational reporting copy / data warehouse.
+- **CIM** (Common Information Model): Splunk's normalized data models.
 - **Clearinghouse**: intermediary routing claims and responses; a concentration risk (Change Healthcare, 2024).
 - **CLIA** (Clinical Laboratory Improvement Amendments): federal lab certification.
 - **Closed loop**: order to administration linked electronically by one order ID.

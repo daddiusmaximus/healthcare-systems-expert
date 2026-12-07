@@ -207,7 +207,16 @@ EVN-2 (recorded) and MSH-7 are the back-entry moment; EVN-6 carries the true arr
 
 **Duplicate records.** Downtime registration creates duplicate MRNs when an existing patient is registered under a downtime number. Weeks later the health-information-management team merges them (ADT A40 or equivalent). Any analysis keyed on MRN double-counts until the merge, and history moves at the merge.
 
-**Detecting back-entry in a feed** (pseudo-logic, any tool): compute lag = MSH-7 minus EVN-6 for each ADT message; plot the share of messages with lag over 60 minutes by hour. Normal operation shows a small tail (late documentation); a recovery shows a wall.
+**Detecting back-entry in a feed** (pseudo-logic, any tool): compute lag = MSH-7 minus EVN-6 for each ADT message; plot the share of messages with lag over 60 minutes by hour. Normal operation shows a small tail (late documentation); a recovery shows a wall. In Splunk, with fields already extracted (index, sourcetype and field names here are illustrative; see `splunk-mapping.md`):
+
+```
+index=kv_phi_hl7 sourcetype=hl7:v2 msg_type=ADT
+| eval lag_min=round((_time-event_time)/60,0)
+| eval backentered=if(lag_min>60,1,0)
+| timechart span=1h sum(backentered) AS late count AS total
+```
+
+Index, sourcetype and field names follow `splunk-mapping.md` section 3: `_time` is MSH-7 and `event_time` is EVN-6 (EVN-2 where EVN-6 is empty).
 
 ## 9. What goes quiet: reading an outage in every data source
 
@@ -322,6 +331,8 @@ Detail on device types and clinical engineering lives in `devices-nursecall-rtls
 | Patient portal | Credential stuffing (many accounts, few attempts each); proxy access added then used; demographic changes to divert statements |
 | Prescribing (EPCS, electronic prescribing of controlled substances) | Prescriptions from a provider account outside their clinic hours or location |
 | Building systems | Building automation on the corporate network; HVAC or power alarms correlated with IT events |
+
+For a Splunk-based workshop, map these to the CIM (Common Information Model) data models Authentication, Change, Endpoint, Network_Traffic, Network_Resolution, Email and Intrusion_Detection; source-specific sourcetypes and add-ons belong to `splunk-mapping.md`.
 
 **Tune for hospitals:** suppress or annotate known downtime and back-entry windows; route nothing to clinicians; expect shift-change logon storms at 06:30-07:30 and 18:30-19:30 (rule of thumb for 12-hour nursing shifts); treat generic kiosk accounts as shared, not as one person.
 

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: writes-splunk-ed-boarding-searches
+expected_outcome: |
+  boarding-spl.md gives working SPL for current ED boarders and daily boarding hours from raw HL7 ADT.
+  Fields are extracted from the correct positions, durations use event time, state is kept per visit
+  number, boarding start and end are defined explicitly and flagged as site-dependent, duplicates, test
+  patients and cancels are handled, and the file says when ADT cannot show boarding at all.

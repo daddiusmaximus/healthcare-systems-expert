@@ -1,6 +1,6 @@
 # Use-case design: from a hospital's problem to something someone can build
 
-> **When to read this:** before you design a use case, a demo scenario, a workshop or a discovery conversation for a hospital. It gives the method (stakeholder, decision, question, signal, data source, logic, threshold, action, value), a fill-in template, how to judge feasibility from the feeds that exist, who buys and what each buyer cares about, honest value arithmetic, the pitfalls that destroy credibility, and a workshop agenda. It is tool-neutral.
+> **When to read this:** before you design a use case, a demo scenario, a workshop or a discovery conversation for a hospital. It gives the method (stakeholder, decision, question, signal, data source, logic, threshold, action, value), a fill-in template, how to judge feasibility from the feeds that exist, who buys and what each buyer cares about, honest value arithmetic, the pitfalls that destroy credibility, and a workshop agenda. It is tool-neutral; product-specific mapping lives in `splunk-mapping.md`.
 
 ## Contents
 1. The 60-second mental model

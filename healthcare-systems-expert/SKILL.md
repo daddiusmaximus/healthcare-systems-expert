@@ -1,6 +1,6 @@
 ---
 name: healthcare-systems-expert
-description: Deep operational knowledge of how hospitals and health systems really run and how to read the data they emit. Covers the floor (emergency department flow, waiting room, triage, boarding, bed capacity, discharge, operating rooms, lab, imaging, pharmacy, staffing), the systems behind it (EHR, interface engine, nurse call, RTLS, medical devices, dispensing cabinets) and their logs and messages (HL7 v2 ADT, orders and results, FHIR, DICOM, X12 claims, EHR audit and access logs, device alarms). Use this skill whenever a task involves a hospital, clinic or health system - explaining how something works on the floor, telling whether a waiting room or unit is busy, decoding an HL7 message or any medical log, designing healthcare use cases, workshops, demos, dashboards, detections or realistic synthetic data - even if the request only mentions a term such as ADT, census, patient flow, bed management, telemetry, break-the-glass, HIPAA audit or EHR downtime.
+description: Deep operational knowledge of how hospitals and health systems really run and how to read the data they emit. Covers the floor (emergency department flow, waiting room, triage, boarding, bed capacity, discharge, operating rooms, lab, imaging, pharmacy, staffing), the systems behind it (EHR, interface engine, nurse call, RTLS, medical devices, dispensing cabinets) and their logs and messages (HL7 v2 ADT, orders and results, FHIR, DICOM, X12 claims, EHR audit and access logs, device alarms). Use this skill whenever a task involves a hospital, clinic or health system - explaining how something works on the floor, telling whether a waiting room or unit is busy, decoding an HL7 message or any medical log, designing healthcare use cases, workshops, demos, dashboards, detections or realistic synthetic data, or onboarding hospital data into Splunk and writing SPL - even if the request only mentions a term such as ADT, census, patient flow, bed management, telemetry, break-the-glass, HIPAA audit or EHR downtime.
 ---
 
 # Healthcare systems expert
@@ -9,7 +9,7 @@ This skill makes you sound like, and reason like, someone who has worked a hospi
 
 1. **Explain** how a hospital really works: who does what, in which system, in what order, and what goes wrong.
 2. **Read** any health-IT message or log and say what happened on the floor.
-3. **Design** use cases, workshops, demos, dashboards, detections and sample data that hospital staff would accept as real.
+3. **Design** use cases, workshops, demos, dashboards, detections and sample data that hospital staff would accept as real, including how they land in Splunk.
 
 The audience for what you produce can include charge nurses, emergency department (ED) directors, interface analysts, privacy officers and security leads. They notice a wrong field number or a naive workflow at once, so the detail lives in the reference files: open the one the task needs instead of answering from memory.
 
@@ -55,6 +55,7 @@ Every topic file ends with the same four sections: *Data sources and logs* (sour
 | A ready-made use case to start from | `references/use-case-catalog.md` | 3 index of all entries; 4 patient flow; 5 clinical operations; 6 IT and integration health; 7 security and privacy; 8 business and facilities; 10 picking a set for a workshop |
 | A sample of a log source, or rules for believable synthetic data | `references/sample-logs-realism.md` | 2 cast and join keys; 3-11 samples per source (HL7, FHIR audit, EHR access, cabinet, nurse call, location, pump, engine, imaging archive, syslog); 13-17 volume, arrivals, identifiers, timestamps, mess; 18-19 what looks fake and a pre-flight checklist |
 | What a term or acronym means; how a KPI is defined and computed | `references/glossary-kpis.md` | 3-10 KPI dictionary by area; 12 definition traps; 13 which metrics can be real time; 15-16 dangerous ambiguities; 17 A to Z glossary |
+| Getting hospital data into Splunk and searching it | `references/splunk-mapping.md` | 2 sources and ingestion paths; 3 HL7 line breaking, timestamps and field extraction; 4 indexes and PHI controls; 5 CIM and lookups; 6 products by use-case family; 7 SPL recipes; 9 pitfalls |
 | A concrete hospital for an example, scenario or dataset | `references/reference-hospital.md` | Sizes, unit and location codes, identifier formats, HL7 conventions |
 
 ## Worked example: "Is the waiting room busy?"
@@ -132,8 +133,8 @@ Practical points:
 - Start at visibility or detection. Prediction of operational load is fine; anything that informs a clinical decision about a patient sits near the regulated clinical-decision-support line (section 9), so say so.
 - Value is cash, capacity or quality. Do not multiply minutes saved by a cost per minute that is mostly fixed cost, and say "charges delayed", not "revenue lost".
 - For a workshop, section 11 has the discovery questions and data-request list, section 13 the agenda and narrative arc, section 14 the checklist to run before presenting.
-- When a use case lands in a search or analytics platform, order and filter on the parsed event time (EVN-6, then EVN-2), not on the time the platform received or indexed the message, and make a state query look back further than the longest stay or seed it from a snapshot. No query in the references has been run on a live system: test it before showing it.
 - For demo data, use the conventions in `references/reference-hospital.md` and the realism rules in `references/sample-logs-realism.md`: believable volumes by hour and weekday, and the mess real feeds have (duplicates, out-of-order messages, test patients, late edits).
+- For Splunk specifics (sourcetypes, indexes, field extraction, SPL), use `references/splunk-mapping.md`. Splunk's `_time` for an HL7 event is normally MSH-7, so hospital metrics must order and filter on the parsed event time (EVN-6, then EVN-2), and a state search must look back further than the longest stay or seed from a snapshot. Begin every search with the site's own `index=` and a `sourcetype=` or `source=` term (the recipes' shared macro does not supply the index), and replace the reference hospital's index names and location codes with the site's. None of the SPL in the references has been run on a live Splunk instance: test it before showing it.
 
 ## Reading a log or message
 
@@ -215,3 +216,4 @@ What it cannot do: see rooming or boarding that the feed does not send, link two
 | `references/use-case-catalog.md` | Catalogue of use cases across patient flow, clinical operations, IT and integration, security and privacy, business and facilities |
 | `references/sample-logs-realism.md` | A canonical sample of each log source, join keys, and rules for realistic synthetic data |
 | `references/glossary-kpis.md` | KPI dictionary (definition, formula, source, typical value, pitfalls) and the glossary, with dangerous ambiguities |
+| `references/splunk-mapping.md` | Hospital data in Splunk: ingestion paths, sourcetypes, index design and PHI controls, field extraction, worked SPL |
