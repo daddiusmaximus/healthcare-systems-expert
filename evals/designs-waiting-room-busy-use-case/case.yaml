@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: designs-waiting-room-busy-use-case
+expected_outcome: |
+  waiting-room-use-case.md is a use case a hospital audience would accept as written by an insider.
+  It defines the waiting-room census as a state rebuilt from encounter events (not a message count),
+  measures more than a head count, treats how rooming appears in the ADT feed as a site question to
+  settle in discovery, uses event time, names the data-quality traps, judges busyness against an
+  hour-of-week baseline and safety thresholds, names who acts and what they do, and adds leading
+  indicators from outside the waiting room.
